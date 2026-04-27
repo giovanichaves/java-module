@@ -32,3 +32,13 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
           args: -Dsonar.projectKey=projectkeey
+      - name: Notify Sonar Autoconfig
+        if: always()
+        env:
+          CALLBACK_URL: ${{ secrets.SONAR_AUTOCONFIG_CALLBACK_URL }}
+          BRANCH: ${{ github.ref_name }}
+          CONCLUSION: ${{ job.status }}
+        run: |
+          curl -s -X POST "$CALLBACK_URL/ci-callback" \
+            -H "Content-Type: application/json" \
+            -d "{\"branchName\": \"$BRANCH\", \"conclusion\": \"$CONCLUSION\"}"
